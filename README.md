@@ -1,4 +1,5 @@
 # Qwen4-35B-A3B-NVFP4_部署整合包
+**注意：由于使用Basalt，该整合包仅限Blackwell架构的显卡使用，整合包内不包含显卡驱动，请确认你的显卡驱动在R580以上！**
 
 用 Basalt 在 Windows x64 本地运行 Qwen4-35B-A3B NVFP4，再用 DeepSeek Harness（DSH）对话。本版包含 Basalt 0.7.1、DSH 0.2.2-rc.5、离线运行环境安装脚本，以及 DSH 上下文同步工具。
 
