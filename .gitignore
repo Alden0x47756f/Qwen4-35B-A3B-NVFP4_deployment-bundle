@@ -1,0 +1,11 @@
+/Weight/
+/Env/
+/installers/
+/wheels/
+/basalt/bin/
+*.basalt
+*.safetensors
+*.gguf
+*.zip
+__pycache__/
+*.log

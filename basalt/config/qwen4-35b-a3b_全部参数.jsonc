@@ -1,0 +1,199 @@
+// Basalt v0.7.1 · Qwen4-35B-A3B，Windows x64
+// 启动器读取 qwen4-35b-a3b_config.json。此 .jsonc 仅供编辑和查阅。
+// 已启用的行与主配置一致。被注释的属性是独立示例，不要全部启用。
+// 把所需属性复制到主配置的对应对象并删除注释，按标准 JSON 补好逗号。
+{
+  "version": 2,
+  "engine": {},   // 多模型共享默认值；本包按单模型编辑下方 models[0]。
+  "models": [
+    {
+
+      // 模型名称、路径与 GPU
+      "alias": "qwen4-35b-a3b",   // 接口返回的模型 ID；调用客户端须填写同一字符串。
+      "model": "../../Weight/Qwen4-35B-A3B-NVFP4.basalt",   // 相对当前配置文件，进入包根目录的 Weight。
+      "gpu": "0",   // 主卡设备编号，与 nvidia-smi 一致。可用 "0,1" 或 "all"。
+      // "gpu-mode": "peer",   // 多卡才填写。Qwen4 支持 peer、split；服务还支持按卡复制的 pool。此模型不支持 tensor。
+      // "gpu-share": [3, 1],   // 多卡时按 gpu 的顺序给每张卡正数权重，例如 3:1。单卡不填。
+      "vision": "dynamic",   // 本模型的动态视觉模式，可接收图像。视频解码另需 FFmpeg 组件。
+      // "video-max-tokens": 12288,   // 不填则使用模型的视频预算；此发布模型文档为 12288。可指定 64～262144，仍受上下文约束。
+
+      // 采样、思考及队列
+      "temperature": 1.0,   // 采样温度，非负；0 为贪心。1.0 是该发布模型文档给出的参数。
+      "top-p": 0.95,   // 核采样累计概率，(0,1]，1 关闭。0.95 是该发布模型文档给出的参数。
+      "top-k": 20,   // 保留 K 个候选；正整数，或 0/-1 关闭。20 是该发布模型文档给出的参数。
+      "min-p": 0.0,   // 相对最佳候选的概率门槛，0～1；0 关闭。省略时沿用模型。
+      "presence-penalty": 0.0,   // 对窗口内出现过的 token 加固定惩罚。0 为中性。
+      "frequency-penalty": 0.0,   // 按窗口内出现次数调节惩罚。0 为中性。
+      "repetition-penalty": 1.0,   // 重复 token 的乘法惩罚，大于 0，1 为中性。
+      "penalty-last-n": 64,   // 惩罚回看窗口，0～4096 个 token。
+      // "seed": 1234,   // 固定采样随机种子。不填时不固定；并发、会话历史和专家位置也会影响复测。
+      "reasoning-effort": "high",   // 不填交给模板。允许 none、low、medium、high、xhigh、max；Qwen4 将 medium 映射为 high、max 映射为 xhigh。
+      "reasoning-budget-tokens": 24576,   // 默认思考上限，非负整数。应小于请求的输出上限。显式 0 与省略不总等价。
+      "thinking-loop-tokens": 256,   // 思考时同一 token 连续重复多少次后转入作答；0 禁用保护。
+      "answer-room": "auto",   // 预留给结束思考和作答的输出 token。可给非负整数，0 不预留。
+      "grammar": true,   // 工具调用与结构化响应使用语法约束。请求 strict=true 仍会要求约束。
+      "fit-max-tokens": false,   // true 将请求输出上限压进剩余上下文；false 对超限请求报错。
+      "max-running": 1,   // 保留现有单并发。可用 1～64；总显存、上下文与每槽状态限制实际可用值。
+      "kv-pool": true,   // 允许各槽共享 KV 池。关闭时每槽独占完整上下文，需要相应并发配置及更多显存。
+      // "min-free-vram-mib": 2048,   // 加载尚未载入的模型时所需最少空闲显存；不填不设门槛。
+      // "idle-unload": 300,   // 空闲多少秒后卸载模型，下次请求重新加载；不填关闭。
+      // "idle-sleep": 300,   // 空闲多少秒后休眠释放显存。该功能依赖 Linux 驱动，Windows 请保留省略。
+
+      // 上下文、KV 与位置编码
+      "max-context": 262144,   // 保留现用长度，含提示和输出；该模型原生上下文 1048576，实际长度还受内存约束。
+      "kv": "int8",   // 服务器 KV 格式。本模型有 fp16、int8，也接受未在本模型测量的 nvfp4、q4_0、k8v4、k8v5。
+      "kv-resident": 0,   // 0 不启用固定常驻单元窗口；非零将 KV 分到显存和锁页内存，和部分低位 KV 不兼容。
+      // "rope-scaling": "yarn",   // 覆盖权重中的位置编码方案。none、linear、yarn。非必要保持模型原始设置。
+      // "rope-scale": 2.0,   // linear 或 yarn 的伸缩倍数；与 rope-scaling 配套。
+      // "rope-freq-base": 1000000,   // 手动指定旋转频率基数；这里是示例，不代表权重的基数。
+      // "rope-freq-scale": 1.0,   // 手动指定 RoPE 频率缩放；不填保留模型原值。
+      // "yarn-orig-ctx": 1048576,   // YaRN 的原始上下文长度；按所使用模型的训练设置选择。
+      // "yarn-ext-factor": 1.0,   // YaRN 外推混合系数，省略由模型与引擎决定。
+      // "yarn-attn-factor": 1.0,   // YaRN 注意力缩放因子。
+      // "yarn-beta-fast": 32.0,   // YaRN 快速修正边界。
+      // "yarn-beta-slow": 1.0,   // YaRN 慢速修正边界。
+
+      // 资源、专家缓存与 PLE
+      // "vram-reserve-mib": 700,   // 主卡为 CUDA 图、工作区等保留的 MiB。省略允许引擎按硬件调整；指定过低会拒绝启动。
+      "ram-reserve-mib": 2048,   // 为系统保留的内存 MiB，供内存层和运行时保护参考。
+      "peer-reserve-mib": 600,   // 多卡 peer 时副卡保留的显存 MiB；单卡不使用。
+      "expert-cache": "auto",   // 专家显存缓存槽数。auto 自动规划，也可指定数量；省略允许模型与 profile 决定。
+      // "expert-profile": "data/profiles/qwen4exp-40x256.prof",   // 专家初始热度文件。本模型随包有此 profile；省略时允许自动选择。
+      // "resident-experts": true,   // 让显存外的专家尽量常驻锁页 RAM。省略时可按 profile 自动选择。
+      // "resident-budget-gib": 12.0,   // 限制常驻专家使用的 RAM，单位 GiB，必须大于 0。
+      // "mmap-experts": true,   // 以文件映射读取专家；与 shared-expert-arena 不可同时使用。
+      // "resident-cpu-experts": true,   // 将不命中显存的专家放入普通 RAM，手动使用时需要 mmap-experts。
+      // "shared-expert-arena": "expert-arena.bin",   // 共享专家内存区的后备文件；与 mmap-experts 互斥，分发配置默认不设置。
+      // "expert-profile-save": "learned-experts.prof",   // 显式指定学习后的专家布局输出文件，需要启用自适应专家层。
+      "expert-profile-save-every": 10.0,   // 指定保存文件时的写入周期（分钟），0 只在退出时保存。
+      // "adapt-every": 1,   // 每隔多少个验证窗口调整专家位置，0 关闭；省略允许引擎按运行模式选择。
+      "adapt-swaps": 96,   // 单轮主卡专家换入上限；0 停止主动换入。
+      // "adapt-decay": 0.85,   // 路由热度历史衰减系数。单卡/多卡及不同路径的默认值可不同。
+      // "peer-adapt-swaps": 96,   // 多卡时副卡单轮交换上限。省略使用与主卡相关的策略。
+      // "peer-exclusive": true,   // 副卡独占部分专家。仅一张 peer 副卡且启用 resident-experts 时才可使用。
+      // "pool-workers": 8,   // CPU 专家工作线程数，省略时自动探测。示例 8 不代表推荐值。
+      // "pool-affinity": "auto",   // CPU 亲和性，auto、p-cores、all；省略时硬件可参与选择。
+      "vram-elastic": false,   // 允许引擎在运行中调整可弹性分配的显存，不同分配模式会影响 KV。
+      "vram-segment-mib": 512,   // 弹性显存每段大小 MiB，至少 64。
+      "ple-io": "direct",   // PLE n-gram 表读取方式：direct 从 SSD 读取，ram 将表放入 RAM。
+      "ple-row-cache": 1048576,   // PLE 行缓存容量，按行计；0 关闭。
+      "ple-inflight": 256,   // 同时在途的 PLE 读请求数，1～1024。
+
+      // 提示处理与推测解码
+      "prefill": "auto",   // 提示预填充分块。auto 按内存与上下文选块；可改整数或 auto:16384、auto:32768、auto:65536。
+      "prefill-cpu-share": 0.6,   // 预填充时交给 CPU 的未命中专家比例，0～1，是否生效取决于执行路径。
+      "short-read": 64,   // 短提示片段阈值（token），0 总是走批量预填充。
+      // "spec": 8,   // 推测解码窗口。0 关闭，省略由草稿器自动选择；此模型随包草稿器通常使用 8。
+      // "drafter": "dflash2",   // 选择 dflash2 或 mtp。默认单卡优先包内 DFlash 2，多卡一般使用 MTP；split 不支持 DFlash 2。
+      "mtp-window": 32768,   // MTP 草稿层注意力窗口（单元数），0 可见全部。
+      "mtp-max-t": 0,   // MTP 自身的草稿步数上限，0 随 spec。
+      "suffix-draft": 3,   // 后缀匹配草稿的长度，0 只使用模型草稿器。
+      // "relaxed-drafting": 0.5,   // 宽松接受阈值，属于改变输出分布的选项。打开可用 true 或 (0,1]；省略保持精确采样。
+      // "route-tail-skip": 1,   // 跳过排名靠后的部分未缓存专家，可能损失质量。Qwen4 为 top-8 路由，避免超过实际可用排名。
+      // "route-prior": 0.5,   // 为显存内专家增加路由偏置，使输出可能变化；省略不加偏置。
+      "reproducible": false,   // 切换到固定成本决策，用于可重复测试；相同会话顺序和并发条件依然重要。
+
+      // 会话缓存与停顿检测
+      "prompt-cache": 6,   // 保留的提示检查点数，0 关闭。
+      "checkpoint-pool-mib": 4096,   // 检查点池内存预算 MiB。
+      "prompt-cache-every": 16384,   // 每读取多少新提示 token 建检查点，0 只在轮次边界建。
+      "prompt-cache-root": 2048,   // 共享根提示需要的最少 token 数，0 不缓存该根。
+      "conversation-cache-mib": 0,   // 内存中的对话缓存预算 MiB；0 关闭这一级。
+      "conversation-cache-slots": 4,   // 内存对话缓存的槽数。
+      "conversation-cache-min-free-mib": 2560,   // 对话缓存给系统保留的空闲 RAM，MiB。
+      "conversation-cache-min-tokens": 0,   // 对话达到此 token 数才存入缓存，0 不加门槛。
+      "conversation-cache-disk-mib": 0,   // 磁盘对话缓存预算 MiB；0 关闭这一级。
+      // "conversation-cache-dir": "conversation-cache",   // 磁盘对话缓存目录。省略保留 Basalt 派生的模型专用位置。
+      "conversation-cache-eviction": "lru",   // 达到容量时的淘汰策略，lru 或 value。
+      "stall-seconds": 60,   // 单次停顿多少秒判定无进展，0 取消超时；引擎在部分换入场景会调整。
+      // "turn-token": 248045,   // 检查轮次边界的 token ID。默认从模型查找；除非清楚本模型词表，否则勿覆盖。
+      // "tail-role-token": -1,   // 额外的轮次角色 token ID，-1 关闭。
+      // "eos-ids": "1,2",   // 自定义结束 token 的十进制 ID 列表，仅为格式示例。请按当前词表核实实际 ID。
+      // "image-pad-id": 0,   // 显式覆盖图片占位 token ID。示例 0 仅展示类型，务必使用模型真实的 ID。
+
+      // 控制向量与运行诊断
+      // "control-vector": "control.gguf",   // 加载本地控制向量，需要有效 GGUF 文件。
+      // "control-vector-scaled": "control.gguf:1.0",   // 带强度的控制向量，可以逗号分隔多个 FILE:SCALE。
+      // "control-vector-layer-range": [4, 32],   // 控制向量生效的起始层和结束层；必须为两个整数的数组。
+      "cvec-mode": "add",   // 向量模式 add 或 project；未加载向量时不生效。
+      // "profile": true,   // 记录请求的 GPU 阶段计时，增加观测开销。
+      // "wait-stats": true,   // 记录解码循环中主机等待时间。
+      // "decode-timing": true,   // 打印每次请求的解码耗时分解。
+      // "gap-warnings": "all",   // 显示解码空档；也可填写正的毫秒阈值。
+      // "trace-ring": 10,   // 保留最近 (0,60] 秒追踪事件，默认不显式开启。
+      // "trace-dir": "basalt-traces",   // 性能追踪文件输出目录。
+      // "trace-gap-ms": 500,   // 空档达到此正毫秒数时自动转储追踪。
+      // "draft-log": "draft.log",   // 按验证窗口输出草稿接受记录，文件可能增长。
+      // "ppl-base": "baseline.bin",   // 供专用 ppl 基准请求读取的对照文件。
+      // "ppl-out": "scores.bin",   // 供 ppl/score 基准请求写入的文件。
+      // "diag-gpu-cut": 20,   // 层分卡验证时指定第二阶段起始层。
+      // "diag-gpu-same": true,   // 把 split 两段放在同一 GPU 以获得逐位对照；只用于测量。
+      // "diag-main-card-bits": true,   // 多卡诊断时用主卡算法及 SM 规划，使各卡结果易于逐位比较。
+      // "diag-fixed-experts": true,   // 诊断时让专家忽略显存布局，用固定计算路径。
+      // "force-zero-doorbell": true,   // 故意让专家计算产生错误结果的调度实验；切勿用于实际推理。
+      // "exp": "NAME=VALUE",   // 开发者实验参数，键由当前内核实现决定。仅使用对应版本源码中定义的 NAME，可逗号分隔。
+
+      // 诊断、性能实验；保持注释，日常推理无需启用
+      // "diag-dump": "diag",   // 指定导出中间张量的目录；实现与输出内容依模型而异，仅供定位数值问题。
+      // "diag-logits": "logits.bin",   // 指定逐行分数转储文件；仅用于诊断。
+      // "diag-tier-ram": 32,   // 固定每层驻 RAM 专家的数量，供复现实验。
+      // "diag-tier-vram": 32,   // 固定每层驻显存专家的上限，供复现实验。
+      // "diag-tier-frozen": true,   // 冻结专家布局；禁用运行时换入，可能严重影响性能。
+      // "diag-serial-prompt": true,   // 诊断时逐 token 读取提示，便于对照批处理。
+      // "ple-delay-us": 100,   // 人为延迟 PLE 每行读取若干微秒，用于故障/延迟注入。
+      // "no-pool": true,   // 计时实验中跳过 CPU 专家线程池，只测 GPU 路径。
+      // "no-capture": true,   // 禁用 CUDA 图捕获的计时路线；诊断文档要求配合 no-pool。
+      // "stage-timing": true,   // 逐阶段核计时，需要 no-capture。
+      // "stats": true,   // 命令行测量每 token 和主机/池阶段耗时。
+
+      // 保留最后一行，可在它前面插入其他属性。
+      "cvec-dir": "per-layer"   // 每层独立方向；single:L 用第 L 层同一方向，主要用于 project 模式。
+    }
+  ],
+  "server": {
+
+    // HTTP、路由及模型生命周期
+    "host": "127.0.0.1",   // 保留仅本机监听。对局域网开放前应同时配置认证和访问限制。
+    "port": 8080,   // TCP 端口。客户端地址也要同步修改。
+    "allowed-host": [],   // 额外允许的 Host 名称列表。不要无意设置 "*"。
+    "cors-origin": [],   // 允许访问 API 的额外网页来源列表。
+    "image-url-host": [],   // 允许远程客户端引用的图片主机列表，可包含端口。
+    "image-dir": [],   // 允许远程客户端引用图片的本地目录列表；相对路径从配置文件算起。
+    "image-remote-only": false,   // true 也把本机请求按远程图片访问规则处理。
+    "session-headers": "",   // 按顺序用于定位会话的 HTTP 头名称，用逗号分隔。
+    "max-payload-mib": 256,   // HTTP 请求体大小上限，单位 MiB。
+    "open": false,   // 模型就绪后是否打开本机网页。
+    "lazy": false,   // true 在第一个请求到达时才加载模型。
+    "model-cache-mib": 0,   // 模型切换后在 RAM 的停放预算，MiB。本 Windows 单模型包应保持 0。
+    "debug": false,   // 打印请求和模型原始输出，包含可能敏感的对话内容。
+    "request-lines": false,   // 将引擎逐请求摘要写到控制台。
+    "force-call-on-reopen": false,   // 模型在可用工具前再开启一个思考块时，强制转入工具调用；仅适用于分块思考模型。
+
+    // 扩展采样与语法
+    // "more-samplers": "on",   // 默认关闭。官方文档建议用启动参数 --more-samplers on；本版 server 对象也接受此键。扩展采样一般要求 top-k 在 1～64。
+    // "gbnf-grammar": "on",   // 默认关闭。官方文档建议用启动参数 --gbnf-grammar on；本版 server 对象也接受此键，允许请求自带 GBNF 或 JSON schema。
+    // "tfs": 0.95,   // 尾部自由采样，0～1，端点关闭。只有启用扩展采样才使用非中性值。
+    // "typical": 0.95,   // 局部典型采样，0～1，端点关闭。
+    // "top-a": 0.2,   // 按最高概率平方裁剪候选的系数，0～1，0 关闭。
+    // "xtc-threshold": 0.1,   // XTC 排除高概率候选的阈值，0～0.5。
+    // "xtc-probability": 0.2,   // XTC 生效概率，0～1，0 关闭。
+    // "dynatemp-min": 0.6,   // 动态温度下限，非负；上下限相等时关闭。
+    // "dynatemp-max": 1.0,   // 动态温度上限，非负，应不小于下限。
+    // "dynatemp-exponent": 1.0,   // 动态温度的熵指数，非负。
+    // "smoothing-factor": 0.1,   // logit 平滑强度，非负，0 关闭。
+    // "smoothing-curve": 1.0,   // logit 平滑曲线的形状参数。
+
+    // 计数、费用与测试
+    "totals-file": "",   // 空字符串使用默认计数文件；none 或 off 禁用持久化。
+    // "totals-reset": true,   // 一次性重置计数，原文件另存为 .prev.json。请临时用命令行开启，勿在长期配置保留 true。
+    "cost-in": 0,   // 每百万输入 token 的美元价格。
+    "cost-out": 0,   // 每百万输出 token 的美元价格。
+    // "cost-cache-write": 0,   // 每百万新写入缓存的输入 token 计价；省略跟随 cost-in。
+    // "cost-cache-hit": 0,   // 每百万命中缓存的输入 token 计价；省略跟随 cost-in。
+    // "script": ["hello"],   // 模拟引擎的响应列表，仅在 mock-engine 开启时使用。
+    // "tokenizer": "../pack/full/tokenizer",   // 用于模拟引擎的分词器目录；真实模型使用模型包自带分词器。
+
+    // 保留最后一行，可在它前面插入其他属性。
+    "mock-engine": false   // 仅用于客户端测试，true 会使用模拟回复。
+  }
+}
