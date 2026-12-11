@@ -16,6 +16,8 @@
 
 1.本整合包默认参数配置为RTX5070Ti和RTX5080，32GB RAM准备，如有更大显存/内存，可自行在配置文件中修改上下文长度以及其他参数。
 
+2. 如果你的设备接近 **RTX 5060（8 GB 显存）和 32 GB 内存**，可在启动前将 [RTX 5060 配置文件](presets/RTX5060-8GB-32GB/qwen4-35b-a3b_config.json) 复制到 `basalt\config\` 并覆盖同名文件，再启动模型服务并运行 `Scripts\align.bat` 同步 DSH 上下文。
+
 ## 许可证
 
 部署脚本、配置和整合包使用说明采用 [MIT 许可证](LICENSE)。随包软件、运行库和安装程序使用各自的许可证，详见[第三方组件说明](THIRD_PARTY_NOTICES.md)。
